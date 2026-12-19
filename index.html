@@ -1,1337 +1,675 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My bio</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --discord-black: #0a0a0a;
-            --discord-white: #FFFFFF;
-            --discord-gray: #999999;
-            --gradient-black: #000000;
-            --gradient-gray: #333333;
-        }
-
-        /* Скрываем основной контент по умолчанию */
-        body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, var(--gradient-black) 0%, var(--gradient-gray) 50%, var(--gradient-gray) 100%);
-            color: var(--discord-white);
-            min-height: 100vh;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* СНЕЖНЫЙ ФОН */
-        .snow-background {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        .snowflake {
-            position: absolute;
-            background: white;
-            border-radius: 50%;
-            opacity: 0.8;
-            animation: fall linear infinite;
-            filter: blur(0.5px);
-        }
-
-        @keyframes fall {
-            0% {
-                transform: translateY(-100px) rotate(0deg);
-                opacity: 0;
-            }
-            10% {
-                opacity: 0.8;
-            }
-            90% {
-                opacity: 0.8;
-            }
-            100% {
-                transform: translateY(100vh) rotate(360deg);
-                opacity: 0;
-            }
-        }
-
-        /* Экран загрузки */
-        .loading-screen {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.95);
-            backdrop-filter: blur(20px);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-            transition: all 1s ease;
-        }
-
-        .loading-screen.hidden {
-            opacity: 0;
-            pointer-events: none;
-            backdrop-filter: blur(0px);
-        }
-
-        .welcome-text {
-            font-family: 'Poppins', sans-serif;
-            font-size: 5em;
-            font-weight: 700;
-            text-align: center;
-            margin-bottom: 30px;
-            background: linear-gradient(45deg, #FFFFFF, #888888, #FFFFFF);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: welcomeGlow 2s infinite alternate;
-            cursor: pointer;
-            position: relative;
-        }
-
-        @keyframes welcomeGlow {
-            0% {
-                text-shadow: 
-                    0 0 10px rgba(255, 255, 255, 0.3),
-                    0 0 20px rgba(255, 255, 255, 0.2),
-                    0 0 30px rgba(255, 255, 255, 0.1);
-                transform: scale(1);
-            }
-            100% {
-                text-shadow: 
-                    0 0 20px rgba(255, 255, 255, 0.6),
-                    0 0 40px rgba(255, 255, 255, 0.4),
-                    0 0 60px rgba(255, 255, 255, 0.2);
-                transform: scale(1.05);
-            }
-        }
-
-        .click-text {
-            font-size: 1.8em;
-            color: #888888;
-            text-align: center;
-            margin-top: 20px;
-            animation: pulse 2s infinite;
-            font-weight: 300;
-        }
-
-        @keyframes pulse {
-            0%, 100% {
-                opacity: 0.6;
-            }
-            50% {
-                opacity: 1;
-            }
-        }
-
-        .loading-arrow {
-            font-size: 3em;
-            margin-top: 40px;
-            animation: bounce 2s infinite;
-            color: #888888;
-        }
-
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% {
-                transform: translateY(0);
-            }
-            40% {
-                transform: translateY(-20px);
-            }
-            60% {
-                transform: translateY(-10px);
-            }
-        }
-
-        /* Основной контент (скрыт сначала) */
-        .main-content {
-            opacity: 0;
-            transition: opacity 1s ease;
-            width: 100%;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-
-        .main-content.visible {
-            opacity: 1;
-        }
-
-        .gradient-bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: 
-                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
-            z-index: -2;
-        }
-
-        /* Аудио плеер */
-        .audio-player {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            background: rgba(10, 10, 10, 0.95);
-            backdrop-filter: blur(10px);
-            border-radius: 15px;
-            padding: 15px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            min-width: 300px;
-            transition: transform 0.3s ease;
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        .audio-player.visible {
-            opacity: 1;
-            transform: translateY(0);
-            transition: opacity 0.5s ease 1s, transform 0.5s ease 1s;
-        }
-
-        .audio-player:hover {
-            transform: translateY(-5px);
-        }
-
-        .audio-controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .audio-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(45deg, #888888, #CCCCCC);
-            border: none;
-            color: #000;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2em;
-            transition: all 0.3s ease;
-        }
-
-        .audio-btn:hover {
-            background: linear-gradient(45deg, #AAAAAA, #FFFFFF);
-            transform: scale(1.1);
-        }
-
-        .volume-control {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1;
-        }
-
-        .volume-slider {
-            width: 80px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 2px;
-            outline: none;
-            -webkit-appearance: none;
-        }
-
-        .volume-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: linear-gradient(45deg, #888888, #CCCCCC);
-            cursor: pointer;
-        }
-
-        .audio-info {
-            flex: 1;
-            min-width: 120px;
-        }
-
-        .song-title {
-            font-size: 0.9em;
-            font-weight: 500;
-            margin-bottom: 3px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .song-artist {
-            font-size: 0.8em;
-            color: #888888;
-        }
-
-        .container {
-            max-width: 900px;
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            animation: fadeIn 1s ease 0.5s both;
-        }
-
-        /* Левая колонка - Профиль */
-        .profile-section {
-            background: rgba(10, 10, 10, 0.85);
-            backdrop-filter: blur(10px);
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 
-                0 20px 60px rgba(0, 0, 0, 0.8),
-                0 0 0 1px rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Снег на карточке профиля */
-        .profile-snow {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .profile-snowflake {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            animation: profileFall linear infinite;
-        }
-
-        @keyframes profileFall {
-            0% {
-                transform: translateY(-100px) rotate(0deg);
-                opacity: 0;
-            }
-            10% {
-                opacity: 0.6;
-            }
-            90% {
-                opacity: 0.6;
-            }
-            100% {
-                transform: translateY(100%) rotate(360deg);
-                opacity: 0;
-            }
-        }
-
-        .profile-card {
-            text-align: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .avatar-container {
-            width: 180px;
-            height: 180px;
-            margin: 0 auto 25px;
-            position: relative;
-            border-radius: 50%;
-            background: linear-gradient(45deg, #333333, #666666, #999999, #CCCCCC);
-            padding: 5px;
-            animation: avatar-glow 3s infinite alternate;
-        }
-
-        @keyframes avatar-glow {
-            0% {
-                box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
-            }
-            100% {
-                box-shadow: 0 0 30px rgba(255, 255, 255, 0.4);
-            }
-        }
-
-        .avatar {
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid #0a0a0a;
-        }
-
-        .status {
-            position: absolute;
-            bottom: 15px;
-            right: 15px;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: 4px solid #0a0a0a;
-            background: linear-gradient(45deg, #888888, #CCCCCC);
-        }
-
-        /* АНИМАЦИЯ НИКА */
-        .username {
-            font-family: 'Poppins', sans-serif;
-            font-size: 2.2em;
-            font-weight: 700;
-            margin-bottom: 8px;
-            background: linear-gradient(45deg, #FFFFFF, #FFFFFF, #FFFFFF, #FFFFFF);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-shadow: 
-                0 0 10px rgba(255, 255, 255, 0.8),
-                0 0 20px rgba(255, 255, 255, 0.6),
-                0 0 30px rgba(255, 255, 255, 0.4),
-                0 0 40px rgba(255, 255, 255, 0.2);
-            
-            animation: 
-                neonBlink 2.5s ease-in-out infinite alternate,
-                neonGlow 1.5s ease-in-out infinite alternate,
-                neonPulse 3s infinite alternate;
-            
-            position: relative;
-            display: inline-block;
-            padding: 0 10px;
-        }
-
-        @keyframes neonBlink {
-            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
-                opacity: 1;
-            }
-            20%, 24%, 55% {
-                opacity: 0.8;
-            }
-        }
-
-        @keyframes neonGlow {
-            0%, 100% {
-                text-shadow: 
-                    0 0 10px rgba(255, 255, 255, 0.8),
-                    0 0 20px rgba(255, 255, 255, 0.6),
-                    0 0 30px rgba(255, 255, 255, 0.4),
-                    0 0 40px rgba(255, 255, 255, 0.2);
-            }
-            50% {
-                text-shadow: 
-                    0 0 20px rgba(255, 255, 255, 1),
-                    0 0 30px rgba(255, 255, 255, 0.8),
-                    0 0 40px rgba(255, 255, 255, 0.6),
-                    0 0 50px rgba(255, 255, 255, 0.4),
-                    0 0 60px rgba(255, 255, 255, 0.2);
-            }
-        }
-
-        @keyframes neonPulse {
-            0%, 100% {
-                transform: scale(1);
-            }
-            50% {
-                transform: scale(1.02);
-            }
-        }
-
-        .username::before {
-            content: attr(data-text);
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, #FFFFFF, #FFFFFF, #FFFFFF, #FFFFFF);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            opacity: 0.5;
-            filter: blur(15px);
-            z-index: -1;
-            animation: neonBloom 2s infinite alternate;
-        }
-
-        @keyframes neonBloom {
-            0% {
-                opacity: 0.3;
-                filter: blur(10px);
-            }
-            100% {
-                opacity: 0.7;
-                filter: blur(20px);
-            }
-        }
-
-        .discriminator {
-            color: #888888;
-            font-size: 1.2em;
-            margin-bottom: 20px;
-            font-weight: 300;
-        }
-
-        .badges {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin: 25px 0;
-            flex-wrap: wrap;
-        }
-
-        .badge {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(145deg, #222222, #1a1a1a);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2em;
-            color: #CCCCCC;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            position: relative;
-            z-index: 2;
-        }
-
-        .badge:hover {
-            transform: scale(1.1);
-            background: linear-gradient(145deg, #333333, #2a2a2a);
-            color: #FFFFFF;
-            box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-        }
-
-        .profile-info {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-            margin-top: 30px;
-        }
-
-        .info-item {
-            background: linear-gradient(145deg, rgba(26, 26, 26, 0.9), rgba(21, 21, 21, 0.9));
-            padding: 15px;
-            border-radius: 12px;
-            text-align: left;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: transform 0.3s ease;
-            position: relative;
-            z-index: 2;
-        }
-
-        .info-item:hover {
-            transform: translateY(-3px);
-        }
-
-        .info-label {
-            color: #888888;
-            font-size: 0.9em;
-            margin-bottom: 5px;
-            display: block;
-            font-weight: 300;
-        }
-
-        .info-value {
-            font-weight: 600;
-            color: #FFFFFF;
-            font-size: 1.1em;
-        }
-
-        /* Правая колонка - Контакты */
-        .contacts-section {
-            background: rgba(10, 10, 10, 0.85);
-            backdrop-filter: blur(10px);
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 
-                0 20px 60px rgba(0, 0, 0, 0.8),
-                0 0 0 1px rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Снег на карточке контактов */
-        .contacts-snow {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .section-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.8em;
-            font-weight: 600;
-            margin-bottom: 30px;
-            color: #FFFFFF;
-            position: relative;
-            padding-bottom: 10px;
-            text-align: center;
-            z-index: 1;
-        }
-
-        .section-title::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 4px;
-            background: linear-gradient(45deg, #FFFFFF, #888888);
-            border-radius: 2px;
-        }
-
-        /* Контакты */
-        .contacts-grid {
-            display: grid;
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .contact-card {
-            background: linear-gradient(145deg, rgba(26, 26, 26, 0.9), rgba(21, 21, 21, 0.9));
-            padding: 25px;
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.3s ease;
-            cursor: pointer;
-            text-decoration: none;
-            color: inherit;
-            position: relative;
-            z-index: 1;
-        }
-
-        .contact-card:hover {
-            transform: translateY(-5px);
-            background: linear-gradient(145deg, rgba(34, 34, 34, 0.9), rgba(28, 28, 28, 0.9));
-            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.1);
-        }
-
-        .contact-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.8em;
-            flex-shrink: 0;
-        }
-
-        .discord-icon {
-            background: linear-gradient(45deg, #5865F2, #7289DA);
-        }
-
-        .github-icon {
-            background: linear-gradient(45deg, #333333, #666666);
-        }
-
-        .steam-icon {
-            background: linear-gradient(45deg, #171a21, #2a475e);
-        }
-
-        .contact-info {
-            flex: 1;
-        }
-
-        .contact-name {
-            font-weight: 600;
-            font-size: 1.3em;
-            margin-bottom: 5px;
-            color: #FFFFFF;
-        }
-
-        .contact-details {
-            color: #888888;
-            font-size: 0.95em;
-        }
-
-        .copy-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #FFFFFF;
-            padding: 8px 15px;
-            border-radius: 8px;
-            font-size: 0.9em;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .copy-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        /* Кнопка добавления в друзья */
-        .add-friend-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: linear-gradient(45deg, #888888, #CCCCCC);
-            color: #000000;
-            padding: 18px 35px;
-            border-radius: 50px;
-            text-decoration: none;
-            font-weight: 600;
-            margin-top: 20px;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-            font-size: 1.1em;
-            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
-            width: 100%;
-            justify-content: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        .add-friend-btn:hover {
-            transform: translateY(-3px);
-            background: linear-gradient(45deg, #AAAAAA, #FFFFFF);
-            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.2);
-        }
-
-        /* Адаптивность */
-        @media (max-width: 992px) {
-            .container {
-                grid-template-columns: 1fr;
-                gap: 20px;
-                max-width: 500px;
-            }
-            
-            .profile-section, .contacts-section {
-                padding: 30px;
-            }
-            
-            .username {
-                font-size: 1.8em;
-            }
-            
-            .welcome-text {
-                font-size: 3.5em;
-            }
-            
-            .audio-player {
-                left: 50%;
-                transform: translateX(-50%);
-                width: calc(100% - 40px);
-                max-width: 500px;
-                min-width: unset;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .container {
-                padding: 10px;
-            }
-            
-            .profile-section, .contacts-section {
-                padding: 20px;
-            }
-            
-            .profile-info {
-                grid-template-columns: 1fr;
-            }
-            
-            .avatar-container {
-                width: 150px;
-                height: 150px;
-            }
-            
-            .username {
-                font-size: 1.6em;
-            }
-            
-            .contact-card {
-                padding: 20px;
-            }
-            
-            .contact-icon {
-                width: 50px;
-                height: 50px;
-                font-size: 1.5em;
-            }
-            
-            .audio-player {
-                bottom: 10px;
-                left: 10px;
-                width: calc(100% - 20px);
-                padding: 12px;
-            }
-            
-            .welcome-text {
-                font-size: 2.5em;
-            }
-            
-            .click-text {
-                font-size: 1.4em;
-            }
-        }
-
-        /* Анимации */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .profile-section {
-            animation: fadeIn 0.6s ease 0.1s both;
-        }
-
-        .contacts-section {
-            animation: fadeIn 0.6s ease 0.3s both;
-        }
-
-        /* Уведомление */
-        .notification {
-            position: fixed;
-            bottom: 80px;
-            right: 20px;
-            background: rgba(20, 20, 20, 0.95);
-            padding: 15px 25px;
-            border-radius: 12px;
-            border-left: 4px solid #888888;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transform: translateX(150%);
-            transition: transform 0.3s ease;
-            z-index: 1000;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .notification.show {
-            transform: translateX(0);
-        }
-
-        .notification-icon {
-            font-size: 1.2em;
-            color: #888888;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helper — восстановления ПК</title>
+  <meta name="description" content="Helper — программы для восстановления ПК и mesh-файлы для Roblox (Korblox TSB). Прямые ссылки, без регистрации.">
+  <style>
+    /* ---------- СБРОС ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Courier New', monospace, system-ui;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background: #000;
+      color: #fff;
+      overflow: hidden;
+      transition: overflow 0.6s;
+    }
+
+    body.unlocked {
+      overflow-y: auto;
+    }
+
+    /* ============================================================
+       ЭКРАН ПРИВЕТСТВИЯ (CLICK)
+       ============================================================ */
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.9s ease, filter 0.9s ease, transform 1.1s ease;
+    }
+
+    .welcome-screen.dismissed {
+      opacity: 0;
+      filter: blur(22px);
+      transform: scale(1.15);
+      pointer-events: none;
+    }
+
+    .welcome-ring {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 50%;
+      animation: spinRing 12s linear infinite;
+      pointer-events: none;
+    }
+
+    .welcome-ring::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 14px 4px rgba(255, 255, 255, 0.8);
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
+    }
+
+    .welcome-glow {
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, transparent 65%);
+      border-radius: 50%;
+      animation: breatheGlow 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes breatheGlow {
+      0%, 100% { transform: scale(1);   opacity: 0.6; }
+      50%      { transform: scale(1.25); opacity: 1; }
+    }
+
+    .click-text {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(3rem, 14vw, 8rem);
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 30px rgba(255, 255, 255, 0.5);
+      animation: clickPulse 2s ease-in-out infinite;
+      padding-left: 0.25em;
+    }
+
+    @keyframes clickPulse {
+      0%, 100% { transform: scale(1);    text-shadow: 0 0 30px rgba(255,255,255,0.4); }
+      50%      { transform: scale(1.06); text-shadow: 0 0 55px rgba(255,255,255,0.9); }
+    }
+
+    .click-hint {
+      position: relative;
+      z-index: 2;
+      margin-top: 2.5rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: #777;
+      animation: hintBlink 1.8s step-end infinite;
+    }
+
+    @keyframes hintBlink {
+      from, to { opacity: 0.35; }
+      50%      { opacity: 1; }
+    }
+
+    /* ============================================================
+       ГЛАВНАЯ СТРАНИЦА
+       ============================================================ */
+    .main-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .main-page::before,
+    .main-page::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.12;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatBg 14s ease-in-out infinite alternate;
+    }
+
+    .main-page::before {
+      width: 500px;
+      height: 500px;
+      background: #888;
+      top: -120px;
+      left: -120px;
+    }
+
+    .main-page::after {
+      width: 600px;
+      height: 600px;
+      background: #aaa;
+      bottom: -180px;
+      right: -150px;
+      animation-delay: -7s;
+      animation-duration: 18s;
+    }
+
+    @keyframes floatBg {
+      0%   { transform: translate(0, 0) scale(1); }
+      50%  { transform: translate(60px, 40px) scale(1.15); }
+      100% { transform: translate(-40px, -30px) scale(0.95); }
+    }
+
+    /* ---------- КАРТОЧКА HELPER ---------- */
+    .helper-card {
+      position: relative;
+      z-index: 2;
+      max-width: 1200px;
+      width: 100%;
+      background: rgba(10, 10, 10, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 2.5rem;
+      padding: 2.8rem 2.5rem;
+      border: 1px solid #333;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+        0 30px 60px rgba(0, 0, 0, 0.9);
+      opacity: 0;
+      transform: translateY(40px) scale(0.97);
+      transition: opacity 0.9s ease 0.3s, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.3s;
+    }
+
+    body.unlocked .helper-card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ---------- ЛОГОТИП ---------- */
+    .logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .logo-icon {
+      font-size: 3.2rem;
+      line-height: 1;
+      display: inline-block;
+      filter: grayscale(1) brightness(2);
+      animation: pulseIcon 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseIcon {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+      50%      { transform: scale(1.12) rotate(-6deg); opacity: 1; }
+    }
+
+    h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #fff;
+      text-transform: uppercase;
+    }
+
+    /* ---------- ПОДЗАГОЛОВОК ---------- */
+    .subhead {
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: #999;
+      margin-bottom: 3rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px dashed #333;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    /* ---------- СЕТКА ---------- */
+    .programs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.6rem;
+      margin: 2.5rem 0 2rem;
+    }
+
+    /* ---------- КАРТОЧКА ПРОГРАММЫ ---------- */
+    .program-card {
+      background: #0a0a0a;
+      border-radius: 1.6rem;
+      padding: 2rem 1.6rem 1.8rem;
+      border: 1px solid #2a2a2a;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease,
+                  box-shadow 0.3s ease;
+      opacity: 0;
+      transform: translateY(30px) scale(0.96);
+    }
+
+    body.unlocked .program-card {
+      animation: cardIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    body.unlocked .program-card:nth-child(1) { animation-delay: 0.75s; }
+    body.unlocked .program-card:nth-child(2) { animation-delay: 0.9s; }
+    body.unlocked .program-card:nth-child(3) { animation-delay: 1.05s; }
+    body.unlocked .program-card:nth-child(4) { animation-delay: 1.2s; }
+    body.unlocked .program-card:nth-child(5) { animation-delay: 1.35s; }
+    body.unlocked .program-card:nth-child(6) { animation-delay: 1.5s; }
+    body.unlocked .program-card:nth-child(7) { animation-delay: 1.65s; }
+
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .program-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(
+        110deg,
+        transparent 20%,
+        rgba(255, 255, 255, 0.07) 50%,
+        transparent 80%
+      );
+      transform: skewX(-18deg);
+      transition: left 0.65s ease;
+      pointer-events: none;
+    }
+
+    .program-card:hover::after {
+      left: 150%;
+    }
+
+    .program-card:hover {
+      transform: translateY(-8px);
+      border-color: #fff;
+      box-shadow: 0 24px 45px -18px rgba(255, 255, 255, 0.18);
+    }
+
+    /* ---------- ИКОНКА ---------- */
+    .program-icon {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+      display: inline-block;
+      filter: grayscale(1) brightness(1.7);
+      animation: iconFloat 3.2s ease-in-out infinite;
+      transition: filter 0.3s;
+    }
+
+    .program-card:nth-child(1) .program-icon { animation-delay: 0s; }
+    .program-card:nth-child(2) .program-icon { animation-delay: 0.4s; }
+    .program-card:nth-child(3) .program-icon { animation-delay: 0.8s; }
+    .program-card:nth-child(4) .program-icon { animation-delay: 1.2s; }
+    .program-card:nth-child(5) .program-icon { animation-delay: 1.6s; }
+    .program-card:nth-child(6) .program-icon { animation-delay: 2.0s; }
+    .program-card:nth-child(7) .program-icon { animation-delay: 2.4s; }
+
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%      { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    .program-card:hover .program-icon {
+      filter: grayscale(1) brightness(3) drop-shadow(0 0 8px #fff);
+    }
+
+    /* ---------- НАЗВАНИЕ ---------- */
+    .program-name {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #fff;
+      margin-bottom: 0.6rem;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .program-desc {
+      color: #888;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      margin-bottom: 1.8rem;
+      flex: 1;
+    }
+
+    /* ---------- КНОПКА ---------- */
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      background: #fff;
+      color: #000;
+      border: 1px solid #fff;
+      border-radius: 0.5rem;
+      padding: 0.85rem 1.4rem;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.25s ease, color 0.25s ease,
+                  transform 0.2s ease, box-shadow 0.25s ease;
+      animation: btnBreath 3.6s ease-in-out infinite;
+    }
+
+    @keyframes btnBreath {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+      50%      { box-shadow: 0 0 18px 2px rgba(255, 255, 255, 0.25); }
+    }
+
+    .download-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -80%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(
+        100deg,
+        transparent,
+        rgba(0, 0, 0, 0.15),
+        transparent
+      );
+      transform: skewX(-20deg);
+      animation: shineBtn 2.8s ease-in-out infinite;
+    }
+
+    @keyframes shineBtn {
+      0%   { left: -80%; }
+      40%  { left: 130%; }
+      100% { left: 130%; }
+    }
+
+    .download-btn:hover {
+      background: #000;
+      color: #fff;
+      border-color: #fff;
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 28px -8px rgba(255, 255, 255, 0.45);
+      animation-play-state: paused;
+    }
+
+    .download-btn:active {
+      transform: scale(0.97);
+    }
+
+    .download-btn span {
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    /* ---------- ПОДВАЛ ---------- */
+    .footer-note {
+      margin-top: 2rem;
+      text-align: center;
+      color: #555;
+      font-size: 0.8rem;
+      border-top: 1px solid #222;
+      padding-top: 1.8rem;
+      letter-spacing: 0.08em;
+    }
+
+    .footer-note strong {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* ---------- АДАПТИВ ---------- */
+    @media (max-width: 700px) {
+      .helper-card {
+        padding: 2rem 1.5rem;
+        border-radius: 1.8rem;
+      }
+
+      h1 {
+        font-size: 2.2rem;
+        letter-spacing: 0.03em;
+      }
+
+      .logo-icon {
+        font-size: 2.3rem;
+      }
+
+      .program-name {
+        font-size: 1.5rem;
+      }
+
+      .subhead {
+        font-size: 0.8rem;
+        letter-spacing: 0.1em;
+      }
+
+      .welcome-ring {
+        width: 220px;
+        height: 220px;
+      }
+
+      .welcome-glow {
+        width: 300px;
+        height: 300px;
+      }
+    }
+
+    @media (max-width: 450px) {
+      h1 {
+        font-size: 1.7rem;
+      }
+
+      .programs-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .download-btn {
+        font-size: 0.85rem;
+        padding: 0.75rem 1.2rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    .download-btn:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+    }
+  </style>
 </head>
 <body>
-    <!-- Аудио элемент (скрыт) -->
-    <audio id="backgroundMusic" loop preload="auto">
-        <source src="https://assets.codepen.io/1468070/Behind-the-Moon.mp3" type="audio/mpeg">
-        Ваш браузер не поддерживает аудио элемент.
-    </audio>
-    
-    <!-- Снежный фон -->
-    <div class="snow-background" id="snowBackground"></div>
-    
-    <!-- Экран загрузки -->
-    <div class="loading-screen" id="loadingScreen">
-        <div class="welcome-text" id="welcomeText">
-            CLICK TO ENTER
-        </div>
-        <div class="click-text">
-            Нажмите, чтобы открыть профиль
-        </div>
-        <div class="loading-arrow">
-            <i class="fas fa-arrow-down"></i>
-        </div>
+
+<!-- ЭКРАН ПРИВЕТСТВИЯ -->
+<div class="welcome-screen" id="welcomeScreen" role="button" tabindex="0" aria-label="Нажмите, чтобы войти на сайт">
+  <div class="welcome-glow"></div>
+  <div class="welcome-ring"></div>
+  <div class="click-text">Click</div>
+  <div class="click-hint">нажми в любом месте</div>
+</div>
+
+<!-- ГЛАВНАЯ СТРАНИЦА -->
+<div class="main-page" id="mainPage">
+
+  <div class="helper-card">
+    <div class="logo">
+      <span class="logo-icon">🛠️</span>
+      <h1>Helper</h1>
     </div>
-    
-    <!-- Основной контент (скрыт сначала) -->
-    <div class="main-content" id="mainContent">
-        <div class="gradient-bg"></div>
-        
-        <!-- Аудио плеер -->
-        <div class="audio-player" id="audioPlayer">
-            <div class="audio-controls">
-                <button class="audio-btn" id="playPauseBtn">
-                    <i class="fas fa-play"></i>
-                </button>
-            </div>
-            
-            <div class="audio-info">
-                <div class="song-title" id="songTitle">Behind the Moon</div>
-                <div class="song-artist" id="songArtist">Purrple Cat</div>
-            </div>
-            
-            <div class="volume-control">
-                <i class="fas fa-volume-up"></i>
-                <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.1" value="0.3">
-            </div>
+    <div class="subhead">Программы восстановления ПК и mesh-файлы для Roblox</div>
+
+    <div class="programs-grid">
+
+      <!-- Simple Unlocker -->
+      <div class="program-card">
+        <div class="program-icon">🔓</div>
+        <div class="program-name">Simple Unlocker</div>
+        <div class="program-desc">
+          Снимает блокировки с файлов и папок, разблокирует доступ к системным ресурсам. Устраняет ошибку «отказано в доступе».
         </div>
-        
-        <div class="container">
-            <!-- Левая колонка - Профиль -->
-            <div class="profile-section">
-                <!-- Снег на профиле -->
-                <div class="profile-snow" id="profileSnow"></div>
-                
-                <div class="profile-card">
-                    <div class="avatar-container">
-                        <img src="https://cdn.discordapp.com/avatars/123456789012345678/abcdefghijklmnop.png?size=512" 
-                             alt="Discord Avatar" 
-                             class="avatar" 
-                             id="userAvatar">
-                        <div class="status" id="userStatus"></div>
-                    </div>
-                    
-                    <h1 class="username" id="username" data-text="TechMaster">TechMaster</h1>
-                    <div class="discriminator" id="userDiscriminator">#1337</div>
-                    
-                    <div class="badges" id="badgesContainer">
-                        <div class="badge" title="Нитро"><i class="fas fa-crown"></i></div>
-                        <div class="badge" title="Ранний поддержка"><i class="fas fa-star"></i></div>
-                        <div class="badge" title="Багоискатель"><i class="fas fa-bug"></i></div>
-                        <div class="badge" title="Разработчик"><i class="fas fa-code"></i></div>
-                    </div>
-                    
-                    <div class="profile-info">
-                        <div class="info-item">
-                            <span class="info-label">ID Пользователя</span>
-                            <span class="info-value" id="userId">123456789012345678</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Дата регистрации</span>
-                            <span class="info-value" id="createdAt">01 января 2020</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Серверов</span>
-                            <span class="info-value" id="guildsCount">42</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Друзей</span>
-                            <span class="info-value" id="friendsCount">128</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Правая колонка - Контакты -->
-            <div class="contacts-section">
-                <!-- Снег на контактах -->
-                <div class="contacts-snow" id="contactsSnow"></div>
-                
-                <h2 class="section-title">Мои Контакты</h2>
-                
-                <div class="contacts-grid">
-                    <!-- Discord -->
-                    <a href="https://discord.com/users/123456789012345678" class="contact-card" target="_blank" id="discordCard">
-                        <div class="contact-icon discord-icon">
-                            <i class="fab fa-discord"></i>
-                        </div>
-                        <div class="contact-info">
-                            <div class="contact-name">Discord</div>
-                            <div class="contact-details" id="discordTag">TechMaster#1337</div>
-                        </div>
-                        <button class="copy-btn" onclick="copyDiscordTag(event)">Копировать</button>
-                    </a>
-                    
-                    <!-- GitHub -->
-                    <a href="https://github.com/TechMaster" class="contact-card" target="_blank" id="githubCard">
-                        <div class="contact-icon github-icon">
-                            <i class="fab fa-github"></i>
-                        </div>
-                        <div class="contact-info">
-                            <div class="contact-name">GitHub</div>
-                            <div class="contact-details" id="githubUsername">TechMaster</div>
-                        </div>
-                        <button class="copy-btn" onclick="copyGitHub(event)">Копировать</button>
-                    </a>
-                    
-                    <!-- Steam -->
-                    <a href="https://steamcommunity.com/id/TechMaster" class="contact-card" target="_blank" id="steamCard">
-                        <div class="contact-icon steam-icon">
-                            <i class="fab fa-steam"></i>
-                        </div>
-                        <div class="contact-info">
-                            <div class="contact-name">Steam</div>
-                            <div class="contact-details" id="steamProfile">TechMaster</div>
-                        </div>
-                        <button class="copy-btn" onclick="copySteam(event)">Копировать</button>
-                    </a>
-                </div>
-                
-                <button class="add-friend-btn" onclick="copyDiscordTag(event)">
-                    <i class="fas fa-user-plus"></i>
-                    Добавить в Discord друзья
-                </button>
-            </div>
+        <a href="https://pixeldrain.com/u/ngUoBmXS"
+           class="download-btn" target="_blank" rel="noopener">
+          <span>⬇</span> Скачать
+        </a>
+      </div>
+
+      <!-- Nhelper -->
+      <div class="program-card">
+        <div class="program-icon">🧹</div>
+        <div class="program-name">Nhelper</div>
+        <div class="program-desc">
+          Глубокая очистка системы от мусора, временных файлов, кэша и битых записей реестра. Ускоряет работу Windows.
         </div>
+        <a href="https://pixeldrain.com/u/LAW9bFuf"
+           class="download-btn" target="_blank" rel="noopener">
+          <span>⬇</span> Скачать
+        </a>
+      </div>
+
+      <!-- RecoveryKit -->
+      <div class="program-card">
+        <div class="program-icon">💾</div>
+        <div class="program-name">RecoveryKit</div>
+        <div class="program-desc">
+          Восстановление удалённых файлов, исправление загрузчика, резервное копирование драйверов. Незаменим при сбоях ОС.
+        </div>
+        <a href="https://pixeldrain.com/u/vXpb3vPD"
+           class="download-btn" target="_blank" rel="noopener">
+          <span>⬇</span> Скачать
+        </a>
+      </div>
+
+      <!-- WinRAR -->
+      <div class="program-card">
+        <div class="program-icon">🗜️</div>
+        <div class="program-name">WinRAR</div>
+        <div class="program-desc">
+          Архиватор для создания и распаковки RAR, ZIP и других форматов. Сжатие, шифрование и защита архивов паролем.
+        </div>
+        <a href="https://pixeldrain.com/u/E5QZXz9h"
+           class="download-btn" target="_blank" rel="noopener">
+          <span>⬇</span> Скачать
+        </a>
+      </div>
+
+      <!-- DF-Cntr -->
+      <div class="program-card">
+        <div class="program-icon">🛡️</div>
+        <div class="program-name">DF-Cntr</div>
+        <div class="program-desc">
+          Управление антивирусом Windows Defender: быстрое отключение и включение защиты, обход блокировок. Удобный инструмент для настройки системы.
+        </div>
+        <a href="https://pixeldrain.com/u/NDGbxw3k"
+           class="download-btn" target="_blank" rel="noopener">
+          <span>⬇</span> Скачать
+        </a>
+      </div>
+
+      <!-- Lock -->
+      <div class="program-card">
+        <div class="program-icon">🔒</div>
+        <div class="program-name">Lock</div>
+        <div class="program-desc">
+          Инструмент для блокировки и ограничения доступа к файлам, папкам и системным ресурсам. Надёжная защита данных и настройка прав доступа.
+        </div>
+        <a href="https://pixeldrain.com/u/hCAfsWvj"
+           class="download-btn" target="_blank" rel="noopener">
+          <span>⬇</span> Скачать
+        </a>
+      </div>
+
+      <!-- Korblox TSB Mesh -->
+      <div class="program-card">
+        <div class="program-icon">🦿</div>
+        <div class="program-name">Korblox TSB</div>
+        <div class="program-desc">
+          Mesh-файлы для Roblox: Korblox из TSB. В архиве — leftarm, leftleg, rightarm, rightleg и torso. Готово для импорта в Studio.
+        </div>
+        <a href="https://pixeldrain.com/u/v9uwQgTH"
+           class="download-btn" target="_blank" rel="noopener">
+          <span>⬇</span> Скачать
+        </a>
+      </div>
+
     </div>
 
-    <!-- Уведомление -->
-    <div class="notification" id="notification">
-        <i class="fas fa-check-circle notification-icon"></i>
-        <span id="notificationText">Скопировано в буфер обмена!</span>
+    <div class="footer-note">
+      ⚡ Good Unlocker · Файлы предоставлены автором WhiteModerator <br>
+      <span style="opacity:0.6;">Helper © 2026-2027 · Восстановление ПК и Roblox-ассеты</span>
     </div>
+  </div>
 
-    <script>
-        // =========== СНЕЖНЫЙ ЭФФЕКТ ===========
-        function createSnow(containerId, count = 50, size = 3, speed = 5) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-            
-            for (let i = 0; i < count; i++) {
-                const snowflake = document.createElement('div');
-                snowflake.classList.add(containerId.includes('profile') ? 'profile-snowflake' : 'snowflake');
-                
-                // Случайные параметры
-                const snowSize = size + Math.random() * 4;
-                const left = Math.random() * 100;
-                const animationDuration = speed + Math.random() * 10;
-                const animationDelay = Math.random() * 5;
-                const opacity = 0.3 + Math.random() * 0.5;
-                
-                snowflake.style.width = `${snowSize}px`;
-                snowflake.style.height = `${snowSize}px`;
-                snowflake.style.left = `${left}%`;
-                snowflake.style.opacity = opacity;
-                snowflake.style.animationDuration = `${animationDuration}s`;
-                snowflake.style.animationDelay = `${animationDelay}s`;
-                
-                container.appendChild(snowflake);
-            }
-        }
-        
-        // Создаем снег на разных слоях
-        function initSnow() {
-            // Фоновый снег (больше снежинок)
-            createSnow('snowBackground', 150, 2, 10);
-            
-            // Снег на профиле (меньше, чтобы не мешал)
-            createSnow('profileSnow', 30, 1.5, 15);
-            
-            // Снег на контактах
-            createSnow('contactsSnow', 30, 1.5, 15);
-        }
-        
-        // =========== ЗАГРУЗОЧНЫЙ ЭКРАН ===========
-        const loadingScreen = document.getElementById('loadingScreen');
-        const mainContent = document.getElementById('mainContent');
-        const welcomeText = document.getElementById('welcomeText');
-        const audioPlayer = document.getElementById('audioPlayer');
-        
-        let profileOpened = false;
-        
-        // Функция открытия профиля
-        function openProfile() {
-            if (profileOpened) return;
-            
-            profileOpened = true;
-            
-            // 1. Анимация текста "CLICK TO ENTER"
-            welcomeText.style.animation = 'none';
-            welcomeText.style.transform = 'scale(1.2)';
-            welcomeText.style.opacity = '0';
-            
-            // 2. Скрываем экран загрузки
-            setTimeout(() => {
-                loadingScreen.classList.add('hidden');
-                
-                // 3. Показываем основной контент
-                setTimeout(() => {
-                    mainContent.classList.add('visible');
-                    audioPlayer.classList.add('visible');
-                    
-                    // Запускаем музыку
-                    startMusic();
-                    
-                    // Создаем снег
-                    initSnow();
-                    
-                    // Показываем уведомление
-                    showNotification('❄️ Профиль открыт! Зимнее настроение!');
-                }, 500);
-            }, 500);
-            
-            // Удаляем обработчики клика
-            loadingScreen.removeEventListener('click', openProfile);
-            welcomeText.removeEventListener('click', openProfile);
-        }
-        
-        // Обработчики клика
-        loadingScreen.addEventListener('click', openProfile);
-        welcomeText.addEventListener('click', openProfile);
-        
-        // Автоматическое открытие через 10 секунд (на всякий случай)
-        setTimeout(() => {
-            if (!profileOpened) {
-                openProfile();
-            }
-        }, 10000);
-        
-        // =========== МУЗЫКАЛЬНАЯ ЧАСТЬ ===========
-        const audio = document.getElementById('backgroundMusic');
-        const playPauseBtn = document.getElementById('playPauseBtn');
-        const volumeSlider = document.getElementById('volumeSlider');
-        const songTitle = document.getElementById('songTitle');
-        const songArtist = document.getElementById('songArtist');
-        
-        // Автоматически запускаем музыку после открытия профиля
-        let musicStarted = false;
-        
-        function startMusic() {
-            if (!musicStarted) {
-                audio.volume = 0.3; // Начальная громкость
-                audio.play().then(() => {
-                    musicStarted = true;
-                    updatePlayPauseButton();
-                }).catch(error => {
-                    console.log("Автовоспроизведение заблокировано.");
-                });
-            }
-        }
-        
-        // Обновление кнопки Play/Pause
-        function updatePlayPauseButton() {
-            if (audio.paused) {
-                playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
-                playPauseBtn.title = 'Воспроизвести';
-            } else {
-                playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
-                playPauseBtn.title = 'Пауза';
-            }
-        }
-        
-        // Обработчики кнопок
-        playPauseBtn.addEventListener('click', () => {
-            if (audio.paused) {
-                audio.play();
-            } else {
-                audio.pause();
-            }
-            updatePlayPauseButton();
-        });
-        
-        // Регулировка громкости
-        volumeSlider.addEventListener('input', () => {
-            audio.volume = volumeSlider.value;
-        });
-        
-        // =========== ПРОФИЛЬ И КОНТАКТЫ ===========
-        // Данные профиля
-        const profileData = {
-            username: "Forever Grand",
-            discriminator: "foreversgrand",
-            id: "null",
-            avatar: "https://avatars.mds.yandex.net/i?id=ed0c5d3f44084666495af3b2d0126aa3_l-5569020-images-thumbs&n=13",
-            status: "online",
-            created: "null",
-            badges: ["nitro", "early_supporter", "bug_hunter", "verified_bot_developer"],
-            
-            contacts: {
-                discord: {
-                    tag: "foreversgrand",
-                    profileUrl: "https://discord.gg/theevil"
-                },
-                github: {
-                    username: "ForeversTGK",
-                    profileUrl: "https://github.com/ForeversTGK"
-                },
-                steam: {
-                    profile: "ForeversGrand",
-                    profileUrl: "https://steamcommunity.com/"
-                }
-            },
-            
-            stats: {
-                guilds: 61,
-                friends: 189
-            }
-        };
+</div>
 
-        // Инициализация профиля
-        function initProfile() {
-            // Основная информация
-            const usernameElement = document.getElementById('username');
-            usernameElement.textContent = profileData.username;
-            usernameElement.setAttribute('data-text', profileData.username);
-            
-            document.getElementById('userDiscriminator').textContent = `#${profileData.discriminator}`;
-            document.getElementById('userId').textContent = profileData.id;
-            document.getElementById('createdAt').textContent = formatDate(profileData.created);
-            document.getElementById('guildsCount').textContent = profileData.stats.guilds;
-            document.getElementById('friendsCount').textContent = profileData.stats.friends;
-            
-            // Аватар
-            document.getElementById('userAvatar').src = profileData.avatar;
-            
-            // Статус
-            const statusElement = document.getElementById('userStatus');
-            statusElement.style.background = getStatusColor(profileData.status);
-            
-            // Контакты
-            document.getElementById('discordTag').textContent = profileData.contacts.discord.tag;
-            document.getElementById('githubUsername').textContent = profileData.contacts.github.username;
-            document.getElementById('steamProfile').textContent = profileData.contacts.steam.profile;
-            
-            // Ссылки
-            document.getElementById('discordCard').href = profileData.contacts.discord.profileUrl;
-            document.getElementById('githubCard').href = profileData.contacts.github.profileUrl;
-            document.getElementById('steamCard').href = profileData.contacts.steam.profileUrl;
-        }
+<script>
+  (function () {
+    const welcome = document.getElementById('welcomeScreen');
+    const body = document.body;
 
-        // Показать уведомление
-        function showNotification(text) {
-            const notification = document.getElementById('notification');
-            const notificationText = document.getElementById('notificationText');
-            
-            notificationText.textContent = text;
-            notification.classList.add('show');
-            
-            setTimeout(() => {
-                notification.classList.remove('show');
-            }, 3000);
-        }
+    function enterSite() {
+      if (welcome.classList.contains('dismissed')) return;
 
-        // Копировать Discord тег
-        function copyDiscordTag(event) {
-            if (event) event.stopPropagation();
-            
-            const tag = profileData.contacts.discord.tag;
-            navigator.clipboard.writeText(tag).then(() => {
-                showNotification(`❄️ Discord тег скопирован: ${tag}`);
-                
-                // Анимация кнопки
-                const button = event ? event.target : document.querySelector('.add-friend-btn');
-                const originalHTML = button.innerHTML;
-                button.innerHTML = '<i class="fas fa-check"></i> Скопировано!';
-                button.style.background = 'linear-gradient(45deg, #57F287, #888888)';
-                
-                setTimeout(() => {
-                    button.innerHTML = originalHTML;
-                    button.style.background = 'linear-gradient(45deg, #888888, #CCCCCC)';
-                }, 2000);
-            });
-            
-            return false;
-        }
+      welcome.classList.add('dismissed');
 
-        // Копировать GitHub username
-        function copyGitHub(event) {
-            event.stopPropagation();
-            
-            const username = profileData.contacts.github.username;
-            navigator.clipboard.writeText(username).then(() => {
-                showNotification(`❄️ GitHub username скопирован: ${username}`);
-                
-                // Анимация кнопки
-                const button = event.target;
-                const originalHTML = button.innerHTML;
-                button.innerHTML = '✓';
-                button.style.background = 'rgba(87, 242, 135, 0.3)';
-                
-                setTimeout(() => {
-                    button.innerHTML = originalHTML;
-                    button.style.background = 'rgba(255, 255, 255, 0.1)';
-                }, 2000);
-            });
-        }
+      setTimeout(() => {
+        body.classList.add('unlocked');
+      }, 150);
 
-        // Копировать Steam профиль
-        function copySteam(event) {
-            event.stopPropagation();
-            
-            const profile = profileData.contacts.steam.profile;
-            navigator.clipboard.writeText(profile).then(() => {
-                showNotification(`❄️ Steam профиль скопирован: ${profile}`);
-                
-                // Анимация кнопки
-                const button = event.target;
-                const originalHTML = button.innerHTML;
-                button.innerHTML = '✓';
-                button.style.background = 'rgba(87, 242, 135, 0.3)';
-                
-                setTimeout(() => {
-                    button.innerHTML = originalHTML;
-                    button.style.background = 'rgba(255, 255, 255, 0.1)';
-                }, 2000);
-            });
-        }
+      try { sessionStorage.setItem('helper_entered', '1'); } catch (e) {}
 
-        // Вспомогательные функции
-        function formatDate(dateString) {
-            const date = new Date(dateString);
-            const options = { day: 'numeric', month: 'long', year: 'numeric' };
-            return date.toLocaleDateString('ru-RU', options);
-        }
+      setTimeout(() => {
+        if (welcome.parentNode) welcome.remove();
+      }, 1200);
+    }
 
-        function getStatusColor(status) {
-            const colors = {
-                online: 'linear-gradient(45deg, #57F287, #888888)',
-                idle: 'linear-gradient(45deg, #FEE75C, #888888)',
-                dnd: 'linear-gradient(45deg, #ED4245, #888888)',
-                offline: 'linear-gradient(45deg, #747F8D, #888888)'
-            };
-            return colors[status] || colors.offline;
-        }
+    welcome.addEventListener('click', enterSite);
 
-        // Инициализация при загрузке страницы
-        document.addEventListener('DOMContentLoaded', () => {
-            initProfile();
-            // Создаем немного снега на загрузочном экране
-            createSnow('snowBackground', 50, 2, 10);
-        });
+    welcome.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        enterSite();
+      }
+    });
+  })();
+</script>
 
-        // Эффекты при наведении
-        document.querySelectorAll('.contact-card').forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                const icon = this.querySelector('.contact-icon');
-                icon.style.transform = 'scale(1.1) rotate(5deg)';
-            });
-            
-            card.addEventListener('mouseleave', function() {
-                const icon = this.querySelector('.contact-icon');
-                icon.style.transform = 'scale(1) rotate(0deg)';
-            });
-        });
-
-        // Эффекты для бейджей
-        document.querySelectorAll('.badge').forEach(badge => {
-            badge.addEventListener('mouseenter', function() {
-                this.style.transform = 'scale(1.15) rotate(5deg)';
-            });
-            
-            badge.addEventListener('mouseleave', function() {
-                this.style.transform = 'scale(1) rotate(0deg)';
-            });
-        });
-
-        // Дополнительная анимация для ника при клике
-        document.getElementById('username').addEventListener('click', function() {
-            this.style.animation = 'none';
-            setTimeout(() => {
-                this.style.animation = '';
-            }, 10);
-        });
-        
-        // Обновляем кнопку при изменении состояния музыки
-        audio.addEventListener('play', updatePlayPauseButton);
-        audio.addEventListener('pause', updatePlayPauseButton);
-        
-        // Начальное обновление кнопки
-        updatePlayPauseButton();
-    </script>
 </body>
 </html>
